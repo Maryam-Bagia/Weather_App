@@ -1,0 +1,525 @@
+:root {
+  --ink: #17263c;
+  --paper: #eef2f5;
+  --card: #ffffff;
+  --line: #d3dce4;
+  --accent: #0d6e8c;
+  --accent-dark: #0a566e;
+  --deep: #12304f;
+  --danger: #b3261e;
+  --ok: #1b6b3a;
+  --muted: #5a6b7e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    Roboto,
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+a {
+  color: var(--accent-dark);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-header h1 {
+  margin-bottom: 0;
+  font-size: 1.8rem;
+}
+
+.app-header p {
+  margin-bottom: 0;
+}
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.btn.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.small-btn {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="date"] {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ---------- Unit toggle and tabs ---------- */
+.unit-toggle {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.unit-toggle button {
+  border: none;
+  background: var(--card);
+  padding: 8px 16px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.unit-toggle button.active {
+  background: var(--deep);
+  color: #fff;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.tabs button {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tabs button.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- Search bar ---------- */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.search-bar input {
+  flex: 1 1 260px;
+}
+
+/* ---------- Messages ---------- */
+.error-box,
+.success-box {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.error-box {
+  background: #fdecea;
+  border: 1px solid #f1b4ae;
+  color: #7a1a14;
+}
+
+.success-box {
+  background: #e6f4ea;
+  border: 1px solid #b4dcc0;
+  color: var(--ok);
+}
+
+.loading,
+.empty {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.dimmed {
+  opacity: 0.55;
+}
+
+/* ---------- Current weather panel (the one bold spot in the design) ---------- */
+.current {
+  background: var(--deep);
+  color: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.current h2 {
+  font-size: 1.6rem;
+  margin-bottom: 2px;
+}
+
+.current-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.muted-light {
+  color: #b9c8da;
+  margin-bottom: 4px;
+}
+
+.big-temp {
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 1.1;
+  margin: 8px 0 0;
+}
+
+.condition {
+  font-size: 1.3rem;
+  margin-bottom: 2px;
+}
+
+.big-icon {
+  font-size: 6rem;
+  line-height: 1;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+
+.stats div {
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.stats dt {
+  font-size: 0.85rem;
+  color: #b9c8da;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.tips {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+/* ---------- 5-day forecast ---------- */
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.forecast-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.forecast-card p {
+  margin-bottom: 4px;
+}
+
+.forecast-day {
+  font-weight: 600;
+}
+
+.forecast-icon {
+  font-size: 2.2rem;
+  margin: 4px 0;
+}
+
+.extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.map-frame {
+  width: 100%;
+  height: 300px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.video-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.video-card {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: start;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.video-card img {
+  grid-row: 1 / 3;
+  width: 140px;
+  border-radius: 8px;
+}
+
+.records-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.record-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  position: sticky;
+  top: 12px;
+}
+
+.record-form label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.record-form label input {
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.form-error {
+  color: var(--danger);
+  margin-bottom: 12px;
+}
+
+.list-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.list-toolbar input {
+  flex: 1 1 200px;
+}
+
+.export-links {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.record-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.record-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.record-card h3 {
+  margin-bottom: 2px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.card-links {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.table-wrap {
+  overflow-x: auto; /* the table scrolls sideways on small phones instead of breaking the page */
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+/* ---------- Footer ---------- */
+.about {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+  max-width: 70ch;
+}
+
+/* Tablets */
+@media (max-width: 860px) {
+  .records-layout,
+  .extras {
+    grid-template-columns: 1fr;
+  }
+  .record-form {
+    position: static;
+  }
+  .forecast-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+
+/* Phones */
+@media (max-width: 520px) {
+  .app {
+    padding: 12px;
+  }
+  .big-temp {
+    font-size: 3.4rem;
+  }
+  .big-icon {
+    font-size: 4rem;
+  }
+  .record-card header {
+    flex-direction: column;
+  }
+  .search-bar .btn {
+    flex: 1;
+  }
+  .video-card {
+    grid-template-columns: 110px 1fr;
+  }
+  .video-card img {
+    width: 110px;
+  }
+}

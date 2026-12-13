@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Secrets - never upload your real keys to GitHub
+.env
+
+# Local database file (it is re-created automatically)
+*.db
+*.db-journal
+
+# Build output
+dist/
