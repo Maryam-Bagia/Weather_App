@@ -1,179 +1,195 @@
-# Weather App (Full Stack)
+# Weather App: Full Stack Technical Assessment
 
-**Assessment completed: Tech Assessment #1 (Frontend) + Tech Assessment #2 (Backend), i.e. Full Stack.**
+**Submission for: AI Engineer Intern, PM Accelerator**
+**Assessment completed: Full Stack (Tech Assessment #1 Frontend + Tech Assessment #2 Backend)**
 
-A weather app where you can search any place, see live weather and a 5-day forecast, and save
-trips (location + date range) in a database with full CRUD and data export.
+**Author:** Maryam Bagia
+**Demo video:** [Demo video URL]
+**Repository:** https://github.com/Maryam-Bagia/Weather_App
 
-- **Frontend:** React (Vite), plain JavaScript, plain CSS
-- **Backend:** Node.js + Express REST API
-- **Database:** SQLite (one file, no server to install), using the SQLite that is built into Node.js (`node:sqlite`), so nothing needs to be compiled
-- **Weather data:** [Open-Meteo](https://open-meteo.com) (free, no API key)
-- **Extra APIs:** Nominatim/OpenStreetMap (landmarks), Open-Meteo Air Quality, YouTube Data API, Google Maps
+A web app that returns live weather and a 5-day forecast for any location, and lets users save
+location + date-range queries to a database (full CRUD) and export them in five formats.
 
----
+## Tech stack
 
-## 1. How to run
+| Layer           | Technology                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| Frontend        | React 18 (Vite), JavaScript, CSS (no Python/Java frameworks)                                     |
+| Backend         | Node.js, Express (REST API)                                                                      |
+| Database        | SQLite via Node's built-in `node:sqlite` (no native compilation)                                 |
+| Weather data    | Open-Meteo (forecast, archive, geocoding, air quality). No API key required                      |
+| Additional APIs | Nominatim / OpenStreetMap (landmark search, reverse geocoding), YouTube Data API v3, Google Maps |
+| Export          | JSON, CSV, XML, Markdown, PDF (PDFKit)                                                           |
+| Tests           | Node built-in test runner, external APIs mocked                                                  |
 
-You need **Node.js 22.13 or newer** ([download](https://nodejs.org)). Check with `node -v`.
-No Visual Studio or C++ build tools are needed.
+## Getting started
+
+**Prerequisite:** Node.js 22.13 or newer.
 
 ```bash
-# 1. Install everything (root + backend + frontend)
-npm run setup
-
-# 2. (Optional) add API keys for YouTube / Google Maps
-cp backend/.env.example backend/.env      # Windows: copy backend\.env.example backend\.env
-#    then open backend/.env and paste your keys
-
-# 3. Start backend (port 5000) and frontend (port 5173) together
-npm run dev
+npm run setup      # installs root, backend and frontend dependencies
+npm run dev        # backend on :5000, frontend on :5173
 ```
 
-Open **http://localhost:5173**.
+Open http://localhost:5173.
 
-The app works without any API keys. Without a YouTube key the video section shows a
-"Search YouTube" link instead of videos. Without a Maps key a key-free Google Maps embed is used.
+Other scripts: `npm test`, `npm run build` (production build), `npm start` (serves API and built frontend on :5000).
 
-**Run as a single server (optional):** `npm run build` then `npm start`, and open http://localhost:5000.
+Dependencies are declared in `backend/package.json` and `frontend/package.json`.
 
-**Run the tests:** `npm test` (uses fake API answers, so it works offline).
+### Optional configuration
 
-**Requirements file:** the packages are listed in `backend/package.json` and `frontend/package.json`
-(`npm run setup` installs them).
+The app runs fully without any keys. To enable optional features:
 
-### Before you submit
-1. Open `frontend/src/config.js` and set `MY_NAME` to your name.
-2. In the same file, replace `PMA_DESCRIPTION` with the "About" text from the PM Accelerator LinkedIn page.
-3. Make sure `backend/.env` is **not** uploaded (it is already in `.gitignore`).
+```bash
+cp backend/.env.example backend/.env    # Windows: copy backend\.env.example backend\.env
+```
 
----
+| Variable              | Purpose                                     | If not set                          |
+| --------------------- | ------------------------------------------- | ----------------------------------- |
+| `YOUTUBE_API_KEY`     | Shows location videos (YouTube Data API v3) | A "Search YouTube" link is shown    |
+| `GOOGLE_MAPS_API_KEY` | Official Google Maps Embed API              | Google's key-free embed URL is used |
+| `PORT`                | Backend port (default 5000)                 | 5000                                |
 
-## 2. Project structure
+## Features
+
+### Assessment #1: Frontend
+
+- **Location input:** city, town, postal/zip code, landmark, or GPS coordinates (`lat,lon`).
+- **Current location:** one-click weather using the browser Geolocation API.
+- **Current weather:** temperature, feels-like, condition, humidity, wind speed and direction, pressure, cloud cover, chance of rain, UV index, sunrise/sunset, air quality (AQI), and local time at the searched place.
+- **5-day forecast:** card grid with high/low, condition icon, and rain probability.
+- **Icons:** weather condition icons for current and forecast views.
+- **Error handling:** location not found, invalid input, out-of-range coordinates, upstream API failure, backend unreachable, and geolocation denied or unavailable. Each shows a specific message.
+- **Responsive:** CSS grid/flexbox with breakpoints for desktop, tablet and phone; tables scroll inside their container.
+- **Units:** Celsius/Fahrenheit toggle.
+- **Real data only:** all weather comes from live APIs.
+
+### Assessment #2: Backend
+
+- **Create:** save a location and date range. The server validates dates, resolves the location, fetches daily temperatures for the range, and stores them.
+- **Read:** list all saved records (with optional search by location) or fetch one with its daily data.
+- **Update:** edit location, dates or note. Changes are re-validated and weather is re-fetched when the place or dates change.
+- **Delete:** removes a record and its daily rows (`ON DELETE CASCADE`).
+- **Validation:** see the table below.
+- **API integrations:** Google Maps (embedded map + link), YouTube videos, Nominatim, Open-Meteo Air Quality.
+- **Export:** all records or a single record as JSON, CSV, XML, Markdown or PDF.
+- **Info section:** the app displays the author's name and a PM Accelerator description.
+
+### Validation rules
+
+| Input       | Rule                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| Dates       | Must be real calendar dates in `YYYY-MM-DD` format                                                 |
+| Date range  | Start <= end; max 31 days; not before 1940-01-01; not more than 14 days in the future              |
+| Location    | Must resolve to a real place: Open-Meteo fuzzy geocoding, then Nominatim fallback, otherwise `404` |
+| Coordinates | Latitude -90 to 90, longitude -180 to 180                                                          |
+| Note        | Optional, max 200 characters                                                                       |
+
+## Architecture
+
+```
+React component -> api.js -> Express route -> service / model -> SQLite or external API
+```
 
 ```
 weather-app/
-├── package.json              Root scripts (setup, dev, build, start, test)
-├── README.md
+├── package.json                 Root scripts
 ├── backend/
-│   ├── server.js             Starts the server
-│   ├── app.js                Express app: middleware, routes, error handler
-│   ├── db.js                 SQLite connection, table creation, transaction helper
-│   ├── .env.example          Optional API keys
-│   ├── routes/               URL handling (thin files)
-│   │   ├── weather.js        GET  /api/weather
-│   │   ├── records.js        CRUD /api/records
-│   │   ├── export.js         GET  /api/export/:format
-│   │   └── extras.js         GET  /api/extras/videos, /api/extras/map
-│   ├── models/
-│   │   └── recordModel.js    All SQL queries
-│   ├── services/             Talks to outside APIs / builds files
-│   │   ├── weatherService.js Geocoding, current weather, forecast, history
-│   │   ├── extrasService.js  YouTube + Google Maps
-│   │   └── exportService.js  JSON, CSV, XML, Markdown, PDF
-│   ├── utils/
-│   │   ├── validators.js     Date range + note validation
-│   │   ├── weatherCodes.js   Weather code -> text + icon
-│   │   └── errors.js         AppError (error with HTTP status)
-│   └── test/api.test.js      Automated tests
+│   ├── server.js                Entry point
+│   ├── app.js                   Express app, middleware, error handler
+│   ├── db.js                    SQLite connection, schema, transaction helper
+│   ├── routes/                  weather.js, records.js, export.js, extras.js
+│   ├── models/recordModel.js    All SQL queries
+│   ├── services/                weatherService.js, extrasService.js, exportService.js
+│   ├── utils/                   validators.js, weatherCodes.js, errors.js
+│   └── test/api.test.js         Automated tests
 └── frontend/
-    ├── index.html, vite.config.js, package.json
     └── src/
-        ├── main.jsx, App.jsx, App.css
-        ├── config.js         YOUR NAME + PM Accelerator text
-        ├── api.js            All calls to the backend
-        ├── utils.js          Small helpers
-        └── components/       SearchBar, CurrentWeather, Forecast, MapView, Videos,
-                              WeatherTab, RecordForm, RecordCard, RecordsTab, AboutPM, ErrorMessage
+        ├── App.jsx, App.css, main.jsx
+        ├── api.js               Backend client
+        ├── config.js            Author name + PM Accelerator text
+        └── components/          Search, CurrentWeather, Forecast, Map, Videos,
+                                 Record form/list/card, About, ErrorMessage
 ```
 
-How a request flows: **React component -> api.js -> Express route -> service / model -> response**.
+Design notes:
+
+- Routes stay thin. Business logic lives in `services/`, SQL in `models/`.
+- Errors are raised as `AppError(message, status)` and converted to `{ "error": "..." }` JSON by a single error handler.
+- Multi-statement writes (record + daily rows) run in a transaction, so a failure never leaves partial data.
+- Past dates use Open-Meteo's archive API and recent/future dates use the forecast API. Ranges that span both are fetched in two calls and merged.
+
+## Database schema
+
+```sql
+records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  location_name TEXT NOT NULL, country TEXT,
+  latitude REAL NOT NULL, longitude REAL NOT NULL,
+  start_date TEXT NOT NULL, end_date TEXT NOT NULL,
+  note TEXT, created_at TEXT, updated_at TEXT
+)
+
+daily_weather (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  record_id INTEGER NOT NULL REFERENCES records(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  temp_max REAL, temp_min REAL, precipitation REAL, weather_code INTEGER
+)
+```
+
+## REST API
+
+| Method | Endpoint                                           | Description                                                         |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------- |
+| GET    | `/api/weather?q=<location>&units=metric\|imperial` | Current weather + 5-day forecast                                    |
+| POST   | `/api/records`                                     | Create. Body: `{ location, startDate, endDate, note? }`             |
+| GET    | `/api/records?search=<text>`                       | List records (search optional)                                      |
+| GET    | `/api/records/:id`                                 | Get one record with daily data                                      |
+| PUT    | `/api/records/:id`                                 | Update `location`, `startDate`, `endDate`, `note` (partial allowed) |
+| DELETE | `/api/records/:id`                                 | Delete a record                                                     |
+| GET    | `/api/export/:format[?id=<id>]`                    | `json`, `csv`, `xml`, `md`, `pdf` (all records, or one with `id`)   |
+| GET    | `/api/extras/videos?q=<place>`                     | YouTube videos for a place                                          |
+| GET    | `/api/extras/map?lat=&lon=&name=`                  | Google Maps embed URL and link                                      |
+| GET    | `/api/health`                                      | Health check                                                        |
+
+Example:
+
+```bash
+curl -X POST http://localhost:5000/api/records \
+  -H "Content-Type: application/json" \
+  -d '{"location":"Paris","startDate":"2026-11-01","endDate":"2026-11-05","note":"Trip"}'
+```
+
+Error format: `{ "error": "message" }` with status `400` (invalid input), `404` (not found), `502` (weather service unavailable) or `500` (unexpected).
+
+## Testing
+
+`npm test` runs 9 automated tests with the external APIs mocked, so they are deterministic and run offline. They cover:
+
+- location search and error cases
+- full CRUD
+- all five export formats
+- date-range validation
+- merging of past and forecast date ranges
+- transaction rollback on a failed save
+- the extras endpoints
+
+## Limitations
+
+- Saved records are stored in °C and mm. The live weather view supports both units.
+- Open-Meteo's free tier limits history/forecast ranges. Date ranges are capped at 31 days and 14 days ahead.
+- The YouTube Data API free quota allows roughly 100 searches per day.
+- Without `GOOGLE_MAPS_API_KEY`, the map uses Google's key-free embed URL, which is not an officially documented API. Set the key for production use.
+- No authentication or per-user data separation, as the assessment states it is not required.
+
+## About PM Accelerator
+
+The Product Manager Accelerator Program is designed to support PM professionals through every stage of their careers.
+
+From students looking for entry-level jobs to Directors looking to take on a leadership role, our program has helped over hundreds of students fulfill their career aspirations.
 
 ---
 
-## 3. Requirements checklist
-
-### Tech Assessment #1: Frontend
-| Requirement | Where |
-| --- | --- |
-| Enter a location (zip, GPS, landmark, town, city) | `SearchBar.jsx`, `weatherService.findLocation()` |
-| Clear weather display with useful details | `CurrentWeather.jsx` |
-| Weather for current location | "Use my location" button in `WeatherTab.jsx` (browser geolocation) |
-| Icons / images | Emoji weather icons from `utils/weatherCodes.js` |
-| 5-day forecast | `Forecast.jsx` |
-| Error handling | `ErrorMessage.jsx`: place not found, bad input, API down, server down, location permission denied |
-| Real data, not static | Open-Meteo API |
-| JavaScript framework, web first, responsive | React + CSS grid/flexbox + media queries in `App.css` |
-
-### Tech Assessment #2: Backend
-| Requirement | Where |
-| --- | --- |
-| CREATE: location + date range, store temperatures | `POST /api/records` |
-| Validate date ranges | `utils/validators.js` (real date, start <= end, max 31 days, not too far ahead) |
-| Validate location exists / fuzzy match | `findLocation()`: Open-Meteo fuzzy search, then Nominatim fallback, else 404 |
-| READ | `GET /api/records`, `GET /api/records/:id` (+ search by location) |
-| UPDATE with validation | `PUT /api/records/:id` (re-validates, re-fetches weather if place or dates change) |
-| DELETE | `DELETE /api/records/:id` |
-| API integration: YouTube | `Videos.jsx` + `extrasService.getVideos()` |
-| API integration: Google Maps | `MapView.jsx` + `extrasService.getMap()` |
-| Additional APIs | Nominatim (landmarks, reverse geocoding), Open-Meteo Air Quality |
-| Export JSON, XML, CSV, PDF, Markdown | `exportService.js`, `GET /api/export/:format` (all 5 formats) |
-| Name + PM Accelerator description in app | `AboutPM.jsx` + `config.js` |
-
-### Extras I added (things a traveller might not think about)
-- Local time at the searched place and its timezone
-- Feels-like temperature, humidity, wind direction, pressure, cloud cover
-- UV index, sunrise/sunset, chance of rain
-- Air quality (AQI)
-- Short tips (umbrella, sunscreen, heat, cold, wind, air quality)
-- Celsius / Fahrenheit switch
-- Export one record or all records
-- Automated tests
-
----
-
-## 4. API reference
-
-| Method | URL | What it does |
-| --- | --- | --- |
-| GET | `/api/weather?q=Surat&units=metric` | Current weather + 5-day forecast. `q` can be a city, zip, landmark or `lat,lon`. `units` = `metric` or `imperial` |
-| POST | `/api/records` | Body: `{ "location": "Paris", "startDate": "2026-11-01", "endDate": "2026-11-05", "note": "optional" }` |
-| GET | `/api/records?search=par` | List saved records (search is optional) |
-| GET | `/api/records/:id` | One record with its daily weather |
-| PUT | `/api/records/:id` | Update `location`, `startDate`, `endDate`, `note` (send only what changes) |
-| DELETE | `/api/records/:id` | Delete a record and its daily rows |
-| GET | `/api/export/:format` | `json`, `csv`, `xml`, `md` or `pdf`. Add `?id=3` for one record |
-| GET | `/api/extras/videos?q=Surat` | YouTube videos (needs `YOUTUBE_API_KEY`) |
-| GET | `/api/extras/map?lat=21.19&lon=72.83&name=Surat` | Google Maps embed + link |
-
-Errors always look like `{ "error": "message" }` with a proper status (400 bad input, 404 not found, 502 weather service down).
-
-**Database tables:** `records` (one row per saved search) and `daily_weather` (one row per day, linked by `record_id` with `ON DELETE CASCADE`).
-
----
-
-## 5. Notes
-- You may see a one-line "SQLite is an experimental feature" warning on some Node versions. It is harmless.
-- `npm warn deprecated` messages during install come from the PDF library's own dependencies. They are harmless.
-- Saved temperatures are always in °C and rain in mm. The live weather view supports °C and °F.
-- Old dates come from Open-Meteo's archive API. The last 7 days and future dates come from its forecast API. A range that covers both is joined automatically.
-- Date ranges are limited to 31 days and up to 14 days in the future (free API limits).
-
----
-
-## 6. Demo video checklist (1-2 minutes)
-1. Show the app: search a city, a zip code, a landmark, then `21.17,72.83`, then "Use my location".
-2. Show the 5-day forecast, map, videos, and the °C/°F switch.
-3. Show an error: search `asdfghjkl` (not found), then stop the backend and search again (server unreachable).
-4. Saved records tab: create a record, edit its dates, show the daily table, delete one.
-5. Show a validation error (end date before start date).
-6. Export a file (CSV or PDF) and open it.
-7. Show the code briefly: `routes/records.js`, `models/recordModel.js`, `weatherService.js`, `db.js` tables.
-8. Mention your name and the PM Accelerator section at the bottom of the page.
-
-## 7. Submission checklist
-- [ ] GitHub repo is **public** (or private with collaborators `community@pmaccelerator.io` and `hr@pmaccelerator.io`)
-- [ ] README is included (this file) and clone/download works
-- [ ] Demo video link is viewable (Drive / YouTube / Vimeo)
-- [ ] You say in the form that you completed **Full Stack (Assessment #1 and #2)**
-- [ ] Your name is set in `frontend/src/config.js`
+Built by Maryam Bagia.

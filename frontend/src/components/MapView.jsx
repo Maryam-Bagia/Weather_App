@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { getMap } from '../api';
+import { useEffect, useState } from "react";
+import { getMap } from "../api";
 
-// Shows a Google Map of the location. The backend gives us the embed address.
 function MapView({ latitude, longitude, name }) {
   const [map, setMap] = useState(null);
 
@@ -10,7 +9,7 @@ function MapView({ latitude, longitude, name }) {
     setMap(null);
     getMap(latitude, longitude, name)
       .then(setMap)
-      .catch(() => setMap(null)); // the map is a bonus, so we just hide it if it fails
+      .catch(() => setMap(null));
   }, [latitude, longitude, name]);
 
   if (!map) return null;

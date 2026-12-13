@@ -1,5 +1,3 @@
-// All database queries for saved records live here (the "model" layer).
-// Routes call these functions, so SQL stays in one place.
 const { db, inTransaction } = require("../db");
 const { describeWeather } = require("../utils/weatherCodes");
 

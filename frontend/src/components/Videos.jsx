@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { getVideos } from '../api';
+import { useEffect, useState } from "react";
+import { getVideos } from "../api";
 
-// Shows YouTube videos about the location (needs a YouTube API key on the backend).
+// Shows YouTube videos about the location.
 function Videos({ query }) {
   const [result, setResult] = useState(null);
 
@@ -19,7 +19,13 @@ function Videos({ query }) {
       {result.videos.length > 0 ? (
         <div className="video-grid">
           {result.videos.map((video) => (
-            <a key={video.id} className="video-card" href={video.url} target="_blank" rel="noreferrer">
+            <a
+              key={video.id}
+              className="video-card"
+              href={video.url}
+              target="_blank"
+              rel="noreferrer"
+            >
               <img src={video.thumbnail} alt="" loading="lazy" />
               <span>{video.title}</span>
               <small className="muted">{video.channel}</small>
@@ -28,7 +34,7 @@ function Videos({ query }) {
         </div>
       ) : (
         <p className="muted">
-          {result.message}{' '}
+          {result.message}{" "}
           <a href={result.searchUrl} target="_blank" rel="noreferrer">
             Search YouTube instead
           </a>
