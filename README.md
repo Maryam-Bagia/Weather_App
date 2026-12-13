@@ -4,7 +4,9 @@
 **Assessment completed: Full Stack (Tech Assessment #1 Frontend + Tech Assessment #2 Backend)**
 
 **Author:** Maryam Bagia
-**Demo video:** [Demo video URL]
+
+**Demo video:** https://weatherappforpma.netlify.app
+
 **Repository:** https://github.com/Maryam-Bagia/Weather_App
 
 A web app that returns live weather and a 5-day forecast for any location, and lets users save
